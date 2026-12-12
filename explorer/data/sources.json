@@ -1,0 +1,310 @@
+{
+ "accessed": "2026-12-11",
+ "built": "2026-12-11",
+ "sources": [
+  {
+   "key": "fields",
+   "name": "NMOSE V7 clean field boundaries",
+   "publisher": "Desert Research Institute and New Mexico Office of the State Engineer",
+   "version": "V7 (2026)",
+   "citation": "",
+   "links": [],
+   "terms": "DRI and NMOSE",
+   "used_for": "field polygons and shape class",
+   "short": "NMOSE V7 fields",
+   "n": 1
+  },
+  {
+   "key": "irrmapper",
+   "name": "IrrMapper irrigation status",
+   "publisher": "Ketchum et al.",
+   "version": "1985–2025",
+   "citation": "Ketchum et al. (2020). IrrMapper: A Machine Learning Approach for High Resolution Mapping of Irrigated Agriculture Across the Western U.S. Remote Sensing 12, 2328.",
+   "links": [
+    {
+     "label": "Ketchum et al.",
+     "url": "https://doi.org/10.3390/rs12142328"
+    }
+   ],
+   "terms": "published paper",
+   "used_for": "irrigated field-years (more than 40% of the field irrigated)",
+   "short": "IrrMapper",
+   "n": 2
+  },
+  {
+   "key": "openet",
+   "name": "OpenET ensemble ETa and ETaw, NMOSE OTTER run",
+   "publisher": "OpenET; Desert Research Institute for NMOSE (OTTER soil water balance)",
+   "version": "monthly, 1985–2025",
+   "citation": "Melton et al. (2022). OpenET: Filling a Critical Data Gap in Water Management for the Western United States. JAWRA Journal of the American Water Resources Association 58, 971-994. Volk et al. (2024). Assessing the accuracy of OpenET satellite-based evapotranspiration data to support water resource and land management applications. Nature Water 2, 193-205.",
+   "links": [
+    {
+     "label": "Melton et al.",
+     "url": "https://doi.org/10.1111/1752-1688.12956"
+    },
+    {
+     "label": "Volk et al.",
+     "url": "https://doi.org/10.1038/s44221-023-00181-7"
+    },
+    {
+     "label": "openetdata.org",
+     "url": "https://openetdata.org"
+    }
+   ],
+   "terms": "see OpenET",
+   "used_for": "ETa and net ET (ETaw = ETa − effective precipitation)",
+   "short": "OpenET (NMOSE OTTER run)",
+   "n": 3
+  },
+  {
+   "key": "handily",
+   "name": "handily depth to water, New Mexico (30 m)",
+   "publisher": "Desert Research Institute",
+   "version": "parity map, 2026",
+   "citation": "",
+   "links": [],
+   "terms": "DRI, unpublished",
+   "used_for": "depth to water at each field (shown, not used in the estimate)",
+   "short": "handily depth to water",
+   "n": 4
+  },
+  {
+   "key": "tan",
+   "name": "Groundwater ET fraction against water-table depth",
+   "publisher": "Tan et al.",
+   "version": "Tables 2–3",
+   "citation": "Tan et al. (2025). Revisiting the quantitative relationship between groundwater evapotranspiration and water table depth: A numerical study. Journal of Hydrology 658, 133100.",
+   "links": [
+    {
+     "label": "Tan et al.",
+     "url": "https://doi.org/10.1016/j.jhydrol.2025.133100"
+    }
+   ],
+   "terms": "published paper",
+   "used_for": "groundwater-ET fraction at each field (shown; ETgw is not removed in New Mexico)",
+   "short": "Tan et al. (2025)",
+   "n": 5
+  },
+  {
+   "key": "ecology",
+   "name": "Irrigation application efficiency by system (Table 1)",
+   "publisher": "Washington State Department of Ecology",
+   "version": "Publication 26-11-017, public review draft (2026)",
+   "citation": "Washington State Department of Ecology (2026). Determining Irrigation Efficiency and Consumptive Use. Publication 26-11-017.",
+   "links": [
+    {
+     "label": "publication",
+     "url": "https://apps.ecology.wa.gov/publications/documents/2611017.pdf"
+    }
+   ],
+   "terms": "public",
+   "used_for": "efficiency by field shape",
+   "short": "Ecology (2026) Table 1",
+   "n": 6
+  },
+  {
+   "key": "pou",
+   "name": "Places of use (NMOSE_POU_Clean)",
+   "publisher": "New Mexico Office of the State Engineer",
+   "version": "harmonised 2026-07-02",
+   "citation": "",
+   "links": [
+    {
+     "label": "NMOSE GIS data",
+     "url": "https://www.ose.nm.gov/GIS/"
+    },
+    {
+     "label": "NMOSE open data",
+     "url": "https://geospatialdata-ose.opendata.arcgis.com/"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "water source, rights linkage, pairing wells with fields",
+   "short": "NMOSE places of use",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 7
+  },
+  {
+   "key": "pods",
+   "name": "Points of diversion",
+   "publisher": "New Mexico Office of the State Engineer",
+   "version": "2026",
+   "citation": "",
+   "links": [
+    {
+     "label": "NMOSE open data",
+     "url": "https://geospatialdata-ose.opendata.arcgis.com/"
+    },
+    {
+     "label": "NMOSE GIS data",
+     "url": "https://www.ose.nm.gov/GIS/"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "well locations, active irrigation wells, water source",
+   "short": "OSE points of diversion",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 8
+  },
+  {
+   "key": "districts",
+   "name": "Irrigation districts (field membership)",
+   "publisher": "Desert Research Institute (POU link, V12 fields)",
+   "version": "2026-07-02",
+   "citation": "",
+   "links": [],
+   "terms": "DRI",
+   "used_for": "district membership and district units of the groundwater share",
+   "short": "irrigation districts",
+   "n": 9
+  },
+  {
+   "key": "meters",
+   "name": "Meter volumes, sheet IRR (MeterVolumes_Finalv4b)",
+   "publisher": "NMOSE Hydrology Bureau (Syed and Zemlick, 2025 draft), from NMWRRS meter reports",
+   "version": "1977–2025",
+   "citation": "",
+   "links": [
+    {
+     "label": "NMOSE metering",
+     "url": "https://www.ose.nm.gov/Meter/index.php"
+    },
+    {
+     "label": "NMWRRS",
+     "url": "https://nmwrrs.ose.nm.gov/"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "metered pumping by well, validation, groundwater shares",
+   "short": "NMOSE meter records",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 10
+  },
+  {
+   "key": "w2w",
+   "name": "WATERS W2W metered inventory",
+   "publisher": "New Mexico Office of the State Engineer",
+   "version": "WY2025 Q4",
+   "citation": "",
+   "links": [
+    {
+     "label": "NMWRRS",
+     "url": "https://nmwrrs.ose.nm.gov/"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "water-right files of metered wells (rights linkage)",
+   "short": "WATERS W2W inventory",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 11
+  },
+  {
+   "key": "wuc",
+   "name": "Water Use by Categories",
+   "publisher": "New Mexico Office of the State Engineer",
+   "version": "1990–2020, every five years",
+   "citation": "",
+   "links": [
+    {
+     "label": "WUC reports",
+     "url": "https://www.ose.nm.gov/WUC/wuc_waterUseData.php"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "county groundwater withdrawals for irrigated agriculture",
+   "short": "NMOSE Water Use by Categories",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 12
+  },
+  {
+   "key": "basins",
+   "name": "Declared groundwater basins",
+   "publisher": "New Mexico Office of the State Engineer",
+   "version": "2026",
+   "citation": "",
+   "links": [
+    {
+     "label": "NMOSE GIS data",
+     "url": "https://www.ose.nm.gov/GIS/"
+    },
+    {
+     "label": "NMOSE open data",
+     "url": "https://geospatialdata-ose.opendata.arcgis.com/"
+    }
+   ],
+   "terms": "NMOSE disclaimer",
+   "used_for": "basin units, basin totals",
+   "short": "NMOSE declared basins",
+   "terms_url": "https://www.ose.nm.gov/ProgramSupport/disclaimer.php",
+   "n": 13
+  },
+  {
+   "key": "usgs_wl",
+   "name": "Groundwater levels (field measurements, parameter 72019)",
+   "publisher": "U.S. Geological Survey, Water Data OGC API",
+   "version": "accessed December 2026",
+   "citation": "",
+   "links": [
+    {
+     "label": "USGS Water Data APIs",
+     "url": "https://api.waterdata.usgs.gov/ogcapi/v0/"
+    }
+   ],
+   "terms": "public domain (USGS)",
+   "used_for": "water-level change 2004–2024 and 2014–2024, water-level records at wells",
+   "short": "USGS water levels",
+   "n": 14
+  },
+  {
+   "key": "ott",
+   "name": "Field-scale groundwater pumping from remote sensing (workflow and screens)",
+   "publisher": "Ott et al.",
+   "version": "2024",
+   "citation": "Ott et al. (2024). Toward field-scale groundwater pumping and improved groundwater management using remote sensing and climate data. Agricultural Water Management 302, 109000.",
+   "links": [
+    {
+     "label": "Ott et al.",
+     "url": "https://doi.org/10.1016/j.agwat.2024.109000"
+    }
+   ],
+   "terms": "published paper",
+   "used_for": "workflow and the 0.7–1.5 band",
+   "short": "Ott et al. (2024)",
+   "n": 15
+  },
+  {
+   "key": "imagery",
+   "name": "Imagery: NAIP and Sentinel-2",
+   "publisher": "USDA FPAC (NAIP); ESA Copernicus (Sentinel-2)",
+   "version": "NAIP 2022 (New Mexico), Sentinel-2 May–September 2024",
+   "citation": "Contains modified Copernicus Sentinel data.",
+   "links": [
+    {
+     "label": "NAIP",
+     "url": "https://naip-usdaonline.hub.arcgis.com/"
+    }
+   ],
+   "terms": "public; Copernicus terms",
+   "used_for": "basemap",
+   "short": "NAIP and Sentinel-2",
+   "n": 16
+  },
+  {
+   "key": "roads",
+   "name": "TIGER roads and counties; Gazetteer places",
+   "publisher": "US Census Bureau",
+   "version": "roads 2016, counties 2018, places 2023",
+   "citation": "",
+   "links": [
+    {
+     "label": "Gazetteer files",
+     "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"
+    }
+   ],
+   "terms": "public",
+   "used_for": "explorer map, county units",
+   "short": "Census TIGER and Gazetteer",
+   "n": 17
+  }
+ ]
+}

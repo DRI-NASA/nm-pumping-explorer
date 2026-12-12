@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Mexico Pumping Method</title>
+<meta name="claude:search" content="A method brief for estimating groundwater pumping on every irrigated New Mexico field from OpenET net ET, NMOSE water-right records and an efficiency set by field shape, checked against NMOSE meter records, WUC county totals and USGS water levels. Readers scroll figure cards with charts, a basin map and tables, in pipeline order. Also called a validation report or technical memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE: a method brief for agency staff, the New Mexico companion of the Arizona page.
+   IDEA: a technical memo with one figure per step of the method.
+   PICTURE: each step's own chart; the validation scatter and the basin medians carry the finding.
+   COLOUR and TYPE: the Arizona page's palette and type, so the two states read as one series.
+   LAYOUT: sections in pipeline order, two figure cards per row, stacking below 900px. */
+:root {
+  --bg: #f3f5f4; --panel: #ffffff; --ink: #17201f; --ink-2: #56625f; --ink-3: #7b8784;
+  --line: #dce2e0; --grid: #e9edec; --axis: #c2c9c7; --accent: #0f6f68; --accent-soft: rgba(15, 111, 104, 0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #6a4ce2; --ref: #4d5856; --off: #b9c1bf;
+  --s1-soft: rgba(37, 125, 224, 0.16); --fix-a: rgba(77, 88, 86, 0.09); --fix-b: rgba(77, 88, 86, 0.15); --mid: #efefef; --panel-2: #f7f9f8;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1211; --panel: #151a19; --ink: #e6ebea; --ink-2: #a2acaa; --ink-3: #7e8987;
+    --line: #273030; --grid: #222a29; --axis: #3d4746; --accent: #48b5ab; --accent-soft: rgba(72, 181, 171, 0.14);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #9887ef; --ref: #b4bebc; --off: #4a5553;
+    --s1-soft: rgba(51, 140, 237, 0.22); --fix-a: rgba(180, 190, 188, 0.08); --fix-b: rgba(180, 190, 188, 0.14); --mid: #383838; --panel-2: #1a201f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1211; --panel: #151a19; --ink: #e6ebea; --ink-2: #a2acaa; --ink-3: #7e8987;
+  --line: #273030; --grid: #222a29; --axis: #3d4746; --accent: #48b5ab; --accent-soft: rgba(72, 181, 171, 0.14);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #9887ef; --ref: #b4bebc; --off: #4a5553;
+  --s1-soft: rgba(51, 140, 237, 0.22); --fix-a: rgba(180, 190, 188, 0.08); --fix-b: rgba(180, 190, 188, 0.14); --mid: #383838; --panel-2: #1a201f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { color: var(--ink); font: 15px/1.55 var(--font-ui); margin: 0; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: grid; gap: 10px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); font-weight: 600; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+.lede { max-width: 72ch; color: var(--ink-2); margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; color: var(--ink-3); }
+.meta b { color: var(--ink-2); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.84rem; }
+.flow span { padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.flow i { color: var(--ink-3); font-style: normal; }
+section { display: grid; gap: 14px; padding-top: 34px; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.sec-head { display: grid; gap: 4px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.grid > .wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+figure.card { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 12px;
+  display: grid; gap: 10px; min-width: 0; }
+.bullet { margin: 0; max-width: 70ch; }
+.bullet b { font-weight: 600; }
+figcaption { font-size: 0.78rem; color: var(--ink-3); }
+.chart { width: 100%; min-width: 0; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font-ui); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.78rem; color: var(--ink-2); }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.key i.ln { height: 3px; border-radius: 2px; vertical-align: 3px; }
+.key i.dash { height: 0; border-top: 2px dashed var(--ink-3); border-radius: 0; vertical-align: 3px; }
+.key i.dot { width: 9px; height: 9px; border-radius: 50%; vertical-align: -1px; }
+.num { font-variant-numeric: tabular-nums; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+table.heat th { font-weight: 600; color: var(--ink-2); font-size: 0.74rem; text-align: center; padding: 2px 4px; }
+table.heat th:first-child, table.heat td:first-child { text-align: left; }
+table.heat td { padding: 5px 6px; border-radius: 4px; text-align: center; }
+table.heat td:first-child { color: var(--ink); padding-left: 0; white-space: normal; }
+table.heat td.fb { font-style: italic; outline: 1px dashed var(--ink-3); outline-offset: -2px; }
+.muted { color: var(--ink-3); }
+.small { font-size: 0.78rem; }
+.table-wrap { overflow-x: auto; }
+.shot { display: block; border-radius: 8px; border: 1px solid var(--line); max-width: 100%; height: auto; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 640px) { .split2 { grid-template-columns: minmax(0, 1fr); } }
+.multiples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1000px) { .multiples { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.multiples h3 { font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+.multiples h3 span { color: var(--ink-3); font-weight: 500; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 9px; font-size: 0.78rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14); max-width: 280px; }
+p.src { margin: 0; font-size: 0.74rem; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 7px; }
+p.src a { color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted var(--ink-3); }
+p.src a:hover { color: var(--accent); }
+table.mini { border-collapse: collapse; width: 100%; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+table.mini th, table.mini td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+table.mini th { color: var(--ink-2); font-weight: 600; font-size: 0.72rem; vertical-align: bottom; }
+table.mini th:first-child, table.mini td:first-child { text-align: left; }
+table.srct { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+table.srct th, table.srct td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.srct th { font-size: 0.72rem; color: var(--ink-2); font-weight: 600; }
+table.srct td:first-child { color: var(--ink-3); width: 2.2em; }
+table.srct tr:target td { background: var(--accent-soft); }
+.hydro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+@media (max-width: 900px) { .hydro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hydro { grid-template-columns: minmax(0, 1fr); } }
+.hy h3 { font-family: var(--font-ui); font-size: 0.86rem; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+.hy h3 span { color: var(--ink-3); font-weight: 500; font-size: 0.76rem; }
+.hy p { margin: 0; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--ink-3); }
+.status { color: var(--ink-3); font-size: 0.85rem; }
+.seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+.seg button { appearance: none; border: 0; background: var(--panel-2); color: var(--ink-2); padding: 5px 10px; font: 500 0.78rem var(--font-ui); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.ctlrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+table.ba { border-collapse: collapse; width: 100%; min-width: 1000px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+table.ba th, table.ba td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.ba th { color: var(--ink-2); font-weight: 600; font-size: 0.72rem; vertical-align: bottom; }
+table.ba th:first-child, table.ba td:first-child { text-align: left; }
+table.ba th[data-k] { cursor: pointer; user-select: none; }
+table.ba th[data-k]:hover, table.ba th[data-k]:focus-visible { color: var(--ink); }
+table.ba th[aria-sort="descending"]::after { content: " ↓"; }
+table.ba th[aria-sort="ascending"]::after { content: " ↑"; }
+table.ba td.fb { color: var(--ink-3); font-style: italic; }
+table.ba td.sp { padding: 2px 7px; }
+table.ba td.sp svg { display: block; margin-left: auto; }
+table.ba tbody tr:hover td { background: var(--accent-soft); }
+table.ba tfoot td { font-weight: 600; border-top: 1px solid var(--axis); border-bottom: 0; }
+.chip { display: inline-block; margin-left: 6px; font-size: 0.66rem; border: 1px solid var(--axis); border-radius: 999px; padding: 0 6px; color: var(--ink-2); vertical-align: 1px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Desert Research Institute · NASA WATER project</div>
+    <h1>New Mexico field-scale groundwater pumping</h1>
+    <p class="lede">How DRI estimates groundwater pumping for every irrigated New Mexico field with the method used in Arizona, and how
+      the estimate compares with NMOSE meter records, WUC county totals and USGS water levels. One figure per step of the method.
+      Preliminary results, December 2026.</p>
+    <div class="flow" aria-label="Method steps"><span>Net ET</span><i>×</i><span>Groundwater share</span><i>÷</i><span>Irrigation efficiency</span><i>=</i><span>Groundwater pumping</span><i>→</i><span>NMOSE meters</span></div>
+    <div class="meta"><span><b>Years</b> 1985–2025 (meters 1997–2025)</span><span><b>Units</b> acre-ft, ft</span><span><b>Fields</b> NMOSE V7 clean; <span class="num" id="t-nf">83,337</span> with ET records</span><span><b>Explorer</b> <a href="explorer/">New Mexico Well Pumping Explorer</a></span><span><b>Sources</b> <a href="#s-sources">numbered list</a></span></div>
+  </header>
+
+  <p class="status" id="status">Loading figures…</p>
+
+  <section id="s-key">
+    <div class="sec-head"><div class="eyebrow">Summary</div><h2>The estimate agrees with meters in the Pecos and Rio Grande basins; High Plains meter records need review</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>Groundwater-only farms, all basins.</b> Volume slope <span id="k1">0.87</span>, R² <span id="k2">0.50</span>, for <span id="k3">533</span> group-years within the Tukey fences.</p>
+        <p class="bullet"><b>Pecos and Rio Grande basins</b> (Roswell, Carlsbad, Rio Grande): median metered ÷ estimated <span id="k4">1.16</span>. <b>High Plains basins</b> (Lea, Portales, Curry, Fort Sumner, Causey Lingo): <span id="k5">0.32</span>, with <span id="k6">53</span> group-years reporting under 10 acre-ft.</p>
+        <p class="bullet"><b>County totals.</b> The estimate is <span id="k7">73%</span> of WUC groundwater withdrawals for irrigated agriculture, 1990–2020. In Curry, Roosevelt and Lea counties it is 70–74% of WUC, while meters there record about a third of it.</p></figure>
+      <figure class="card"><p class="bullet"><b>Groundwater levels.</b> At USGS wells, water levels fell faster where the estimate places more pumping within 5 km: Spearman <span id="k8">−0.25</span> for 2004–2024 (<span id="k9">303</span> wells) and <span id="k10">−0.10</span> for 2014–2024. Across the eight declared basins with fields and at least five wells, Spearman <span id="k11">−0.83</span> for 2004–2024.</p>
+        <p class="bullet"><b>Coverage.</b> <span id="k12">2,849</span> of <span id="k13">15,382</span> active irrigation wells in the OSE point-of-diversion layer appear in the meter records, so only <span id="k14">163</span> of <span id="k15">5,757</span> water-right groups with fields are fully metered.</p></figure>
+    </div>
+  </section>
+
+  <section id="s-use">
+    <div class="sec-head"><div class="eyebrow">Water use</div><h2>Net ET, efficiency and pumping for every irrigated field-year</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>Fields.</b> NMOSE V7 clean boundaries; a field-year is irrigated when IrrMapper marks more than 40% of it.</p>
+        <div class="chart" id="c-irr"></div><figcaption>Irrigated area by year, all New Mexico fields.</figcaption></figure>
+      <figure class="card"><p class="bullet"><b>Net ET.</b> ETaw of the NMOSE OTTER run: OpenET ensemble ETa minus effective precipitation from a soil-water balance, used directly in New Mexico. Groundwater ET is shown for scale and is not removed.</p>
+        <div class="chart" id="c-wb"></div><figcaption id="cap-wb">Statewide totals over irrigated field-years, 2000–2024 mean.</figcaption></figure>
+      <figure class="card"><p class="bullet"><b>Irrigation efficiency from field shape</b>, as in Arizona: Washington Ecology (2026) Table 1, pivots → MESA 79%, rectangular → basin 75%, irregular → furrow 62%.</p>
+        <div class="chart" id="c-ie"></div><figcaption>Dot: average efficiency used. Line: Table 1 range. Right: irrigated acres, 2015–2024 mean.</figcaption></figure>
+      <figure class="card"><p class="bullet"><b>Pumping = net ET × groundwater share ÷ efficiency</b>, for every irrigated field-year statewide.</p>
+        <div class="chart" id="c-pump"></div><div class="key" id="k-pump"></div></figure>
+    </div>
+  </section>
+
+  <section id="s-src">
+    <div class="sec-head"><div class="eyebrow">Water source</div><h2>Groundwater share from NMOSE places of use, points of diversion and districts</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>Source classes.</b> Groundwater places of use or points of diversion outside the surface-water irrigation districts are 100% groundwater (the Pecos Valley Artesian Conservancy District counts as groundwater). Surface-water fields are 0%. Fields with no place of use, point of diversion or district take the county's WUC groundwater share.</p>
+        <div class="chart" id="c-src"></div><figcaption>Irrigated acres by source class, 2015–2024 mean, with fields and estimated groundwater pumping.</figcaption></figure>
+      <figure class="card"><p class="bullet"><b>Both sources, or groundwater inside a surface-water district.</b> A share per district (else declared basin) and period: median metered ÷ requirement of the rights-linked groups the unit dominates, over the groundwater-only median of the basin. Only 7 such groups are fully metered, so most units fall back to their whole record or the statewide value.</p>
+        <div class="table-wrap" id="c-cal"></div><figcaption>Groundwater share of the requirement, ten largest units. Dashed italic: the unit has too few groups in that period, so the value comes from its other periods, its basin or the statewide median.</figcaption></figure>
+      <figure class="card wide"><p class="bullet"><b>Groundwater-only reference.</b> Median metered ÷ requirement (net ET ÷ efficiency) of groundwater-only group-years by declared basin. At 1, the tabulated efficiency reproduces the meters. Roswell is close to 1; the High Plains basins are far below, which also lowers the statewide reference used for the mixed shares.</p>
+        <div class="chart" id="c-ref"></div><figcaption>Basins with at least 10 groundwater-only group-years; label: group-years. Basins under 50 group-years use the statewide median.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="s-val">
+    <div class="sec-head"><div class="eyebrow">Validation</div><h2>Comparison with NMOSE meter records</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>Rights linkage.</b> Metered PODs belong to the water-right files listed for them in the WATERS inventory; fields join a file through its places of use. A group counts only when every active irrigation well of its groundwater files is in the meter records, and a group-year only when every reporting well reports.</p>
+        <div class="chart" id="c-link"></div></figure>
+      <figure class="card"><p class="bullet"><b>Groundwater-only farms.</b> Their estimate uses no meter information, so they test net ET ÷ efficiency directly. Coloured by basin group; open circles fall outside the yearly Tukey fences.</p>
+        <div class="chart" id="c-sc"></div><div class="key" id="k-sc"></div></figure>
+      <figure class="card"><p class="bullet"><b>By declared basin.</b> Median and interquartile range of metered ÷ estimated, groundwater-only group-years within the fences.</p>
+        <div class="chart" id="c-bas"></div><div class="key" id="k-bas"></div></figure>
+      <figure class="card"><p class="bullet"><b>Fits through the origin under each screen.</b> The fixed 0.7–1.5 band of Ott et al. (2024) raises R² but keeps about a quarter of the group-years, so it hides the High Plains disagreement rather than resolving it.</p>
+        <div class="chart" id="c-fit"></div><div class="key" id="k-fit"></div></figure>
+      <figure class="card wide"><p class="bullet"><b>County totals against WUC.</b> Estimated groundwater pumping of all irrigated fields against WUC groundwater withdrawals for irrigated agriculture, every county-year with both, 1990–2020.</p>
+        <div class="split2"><div class="chart" id="c-cty"></div><div class="chart" id="c-ctyr"></div></div><div class="key" id="k-cty"></div></figure>
+    </div>
+  </section>
+
+  <section id="s-aq">
+    <div class="sec-head"><div class="eyebrow">Groundwater levels</div><h2>Water-level change at USGS wells against estimated pumping</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>Where water levels changed.</b> USGS wells with a measurement near each end of the period, coloured by the change, over the declared basins coloured by estimated pumping per basin area (2015–2024).</p>
+        <div class="ctlrow"><span class="seg" id="wl-per" role="group" aria-label="Water-level period"><button type="button" data-p="2004_2024" aria-pressed="true">2004–2024</button><button type="button" data-p="2014_2024" aria-pressed="false">2014–2024</button></span></div>
+        <div class="chart" id="c-map"></div><div class="key" id="k-map"></div></figure>
+      <figure class="card"><p class="bullet"><b>Water levels against nearby pumping.</b> Wells grouped by estimated groundwater pumping within 5 km over the period. Declines concentrate where the estimate places 0.2 ft/yr or more of pumping around the well.</p>
+        <div class="chart" id="c-wlbin"></div><div class="key" id="k-wlbin"></div></figure>
+      <figure class="card wide"><p class="bullet"><b>Basins.</b> Median water-level change at each declared basin's wells against estimated pumping per basin area, basins with OpenET fields and at least 5 wells.</p>
+        <div class="chart" id="c-wlbas"></div><div class="key" id="k-wlbas"></div></figure>
+    </div>
+  </section>
+
+  <section id="s-next">
+    <div class="sec-head"><div class="eyebrow">Open issues</div><h2>What still needs work</h2></div>
+    <div class="grid">
+      <figure class="card"><p class="bullet"><b>High Plains meter records.</b> In Lea, Portales and Curry, groundwater-only farms whose wells are all metered report a third of the estimate, and a quarter of their group-years report less than 10 acre-ft. WUC county totals there are close to the estimate. These records need review with NMOSE before they can test the estimate.</p></figure>
+      <figure class="card"><p class="bullet"><b>Metering coverage.</b> Most active irrigation wells are not in the meter records, so few water-right groups are fully metered. Hydrographic-survey places of use carry no file number and cannot be linked.</p></figure>
+      <figure class="card"><p class="bullet"><b>Mixed sources.</b> Shares for fields with both sources rest on 7 fully metered groups, and the statewide groundwater-only reference is lowered by the High Plains records. District delivery records would replace the calibration where available.</p></figure>
+      <figure class="card"><p class="bullet"><b>Efficiency.</b> In Roswell, groundwater-only farms pump 1.20 times the estimate (median), close to Arizona's 1.22, which suggests the tabulated efficiencies are too high for these farms. Next: calibrate efficiency per basin or shape class with a leave-one-out test.</p></figure>
+    </div>
+  </section>
+
+  <section id="s-sources">
+    <div class="sec-head"><div class="eyebrow">Data sources</div><h2>Where the numbers come from</h2></div>
+    <div class="table-wrap"><table class="srct" id="src-table"></table></div>
+  </section>
+
+  <footer>Desert Research Institute, NASA WATER project. Preliminary. Group-level NMOSE meter records are for review with NMOSE.</footer>
+</div>
+<div id="tip" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  const f0 = d3.format(",.0f"), f2 = d3.format(".2f"), pct = (v) => Math.round(100 * v) + "%";
+  const minus = (s) => String(s).replace("-", "−");
+  const kfmt = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + " M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : f0(v));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tip = $("#tip");
+  const showTip = (ev, html) => { tip.innerHTML = html; tip.hidden = false; const r = tip.getBoundingClientRect();
+    let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px"; };
+  const hideTip = () => { tip.hidden = true; };
+
+  let D, G = null;
+  try { const r = await fetch("data.json"); if (!r.ok) throw new Error(r.status); D = await r.json(); }
+  catch (e) { $("#status").textContent = "The figure data did not load. Reload the page to try again."; return; }
+  try { const r = await fetch("geo.json"); G = r.ok ? await r.json() : null; } catch (e) { G = null; }
+  $("#status").remove();
+  $("#t-nf").textContent = f0(D.irr.n_fields);
+
+  // summary numbers, read from the data
+  (function () {
+    const F = D.fits[0], S = D.scatter, K = D.link;
+    const grp = (g) => { const r = []; S.x.forEach((x, k) => { if (S.k[k] && S.g[k] === g && x > 0) r.push(S.y[k] / x); }); r.sort(d3.ascending); return r; };
+    const GP = D.groups, pr = GP["Pecos and Rio Grande"], hp = GP["High Plains"];
+    $("#k1").textContent = f2(F.vol_slope); $("#k2").textContent = f2(F.vol_r2); $("#k3").textContent = f0(F.n);
+    $("#k4").textContent = f2(pr.median); $("#k5").textContent = f2(hp.median); $("#k6").textContent = f0(hp.low);
+    $("#k7").textContent = pct(D.county.ratio);
+    if (D.wl) { const a = D.wl.periods["2004_2024"], b = D.wl.periods["2014_2024"];
+      $("#k8").textContent = minus(f2(a.spearman[0])); $("#k9").textContent = f0(a.wells); $("#k10").textContent = minus(f2(b.spearman[0]));
+      $("#k11").textContent = a.basin_spearman ? minus(f2(a.basin_spearman[0])) : "—"; }
+    $("#k12").textContent = f0(K.metered_irrigation_pods); $("#k13").textContent = f0(K.active_irrigation_pods);
+    $("#k14").textContent = f0(K.groups_fully_metered); $("#k15").textContent = f0(K.groups_with_fields);
+  })();
+
+  function frame(id, h, m) {
+    const host = document.getElementById(id); host.innerHTML = "";
+    const W = Math.max(280, Math.round(host.clientWidth || 520));
+    const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${h}`).attr("role", "img");
+    return { host, svg, W, H: h, m, L: m.l, R: W - m.r, T: m.t, B: h - m.b };
+  }
+  const txt = (g, x, y, s, o = {}) => g.append("text").attr("x", x).attr("y", y).text(s).style("fill", o.fill || "var(--ink-2)")
+    .style("font-size", (o.size || 11) + "px").style("font-weight", o.weight || 400).attr("text-anchor", o.anchor || "start").attr("dominant-baseline", o.base || "auto");
+  function gridY(f, y, ticks, fmt) {
+    const g = f.svg.append("g");
+    ticks.forEach((t) => { g.append("line").attr("x1", f.L).attr("x2", f.R).attr("y1", y(t)).attr("y2", y(t)).style("stroke", "var(--grid)");
+      txt(g, f.L - 6, y(t), fmt(t), { anchor: "end", base: "middle", size: 10.5, fill: "var(--ink-3)" }); });
+  }
+  function axisX(f, x, ticks, fmt) {
+    const g = f.svg.append("g");
+    g.append("line").attr("x1", f.L).attr("x2", f.R).attr("y1", f.B).attr("y2", f.B).style("stroke", "var(--axis)");
+    ticks.forEach((t) => { g.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.B).attr("y2", f.B + 4).style("stroke", "var(--axis)");
+      txt(g, x(t), f.B + 16, fmt(t), { anchor: "middle", size: 10.5, fill: "var(--ink-3)" }); });
+  }
+  function keyHTML(id, items) { $(id).innerHTML = items.map((k) => k.c === "transparent" ? `<span class="muted">${k.t}</span>` : `<span><i class="${k.cls || ""}" style="${k.cls === "dash" ? "" : "background:" + k.c}${k.o ? ";outline:1px solid var(--axis)" : ""}"></i>${k.t}</span>`).join(""); }
+  function crosshair(f, x, years, html, ys) {
+    const g = f.svg.append("g").style("pointer-events", "none"), vl = g.append("line").attr("y1", f.T).attr("y2", f.B).style("stroke", "var(--ink-3)").attr("stroke-dasharray", "3 3").style("opacity", 0);
+    const dots = ys.map((s) => g.append("circle").attr("r", 4).style("fill", s.c).style("stroke", "var(--panel)").attr("stroke-width", 2).style("opacity", 0));
+    f.svg.append("rect").attr("x", f.L).attr("y", f.T).attr("width", f.R - f.L).attr("height", f.B - f.T).style("fill", "transparent")
+      .on("mousemove", (ev) => { const [mx] = d3.pointer(ev); const yv = Math.round(x.invert(mx)), i = years.indexOf(Math.max(years[0], Math.min(years[years.length - 1], yv)));
+        if (i < 0) return; vl.attr("x1", x(years[i])).attr("x2", x(years[i])).style("opacity", 1);
+        ys.forEach((s, k) => { const v = s.v[i]; dots[k].attr("cx", x(years[i])).attr("cy", s.y(v)).style("opacity", Number.isFinite(v) ? 1 : 0); });
+        showTip(ev, html(i)); })
+      .on("mouseleave", () => { vl.style("opacity", 0); dots.forEach((d) => d.style("opacity", 0)); hideTip(); });
+  }
+  const Y1 = 2025, yrs = (o) => o.year.map((y, i) => [y, i]).filter(([y]) => y <= Y1);
+
+  // ---- water use
+  function cIrr() {
+    const ix = yrs(D.irr), Y = ix.map(([y]) => y), A = ix.map(([, i]) => D.irr.acres[i]), N = ix.map(([, i]) => D.irr.fields[i]);
+    const f = frame("c-irr", 220, { l: 46, r: 64, t: 12, b: 26 });
+    const x = d3.scaleLinear().domain([Y[0], Y[Y.length - 1]]).range([f.L, f.R]), y = d3.scaleLinear().domain([0, d3.max(A) * 1.12]).nice().range([f.B, f.T]);
+    gridY(f, y, y.ticks(4), (v) => (v / 1000) + "k"); axisX(f, x, Y.filter((v) => v % 5 === 0), String);
+    f.svg.append("path").datum(A).attr("d", d3.area().x((d, i) => x(Y[i])).y0(f.B).y1((d) => y(d))).style("fill", "var(--s1-soft)");
+    f.svg.append("path").datum(A).attr("d", d3.line().x((d, i) => x(Y[i])).y((d) => y(d))).style("fill", "none").style("stroke", "var(--s1)").attr("stroke-width", 2);
+    const n = Y.length - 1; f.svg.append("circle").attr("cx", x(Y[n])).attr("cy", y(A[n])).attr("r", 4).style("fill", "var(--s1)").style("stroke", "var(--panel)").attr("stroke-width", 2);
+    txt(f.svg, x(Y[n]) + 8, y(A[n]), Math.round(A[n] / 1000) + "k acres", { base: "middle", size: 11, fill: "var(--ink)", weight: 600 });
+    txt(f.svg, f.L, f.T - 2, "irrigated acres", { size: 10, fill: "var(--ink-3)" });
+    crosshair(f, x, Y, (i) => `<b>${Y[i]}</b> · ${f0(A[i])} irrigated acres · ${f0(N[i])} fields`, [{ c: "var(--s1)", v: A, y }]);
+  }
+  function cWB() {
+    const w = D.wb, rows = [{ k: "ETa (OpenET ensemble)", a: 0, b: w.eta, c: "var(--s5)", o: 0.45, lab: (w.eta / 1e6).toFixed(2) },
+      { k: "− Effective precipitation", a: w.eta - w.peff, b: w.eta, c: "var(--off)", o: 1, lab: "−" + (w.peff / 1e6).toFixed(2) },
+      { k: "Net ET (ETaw)", a: 0, b: w.netet, c: "var(--s5)", o: 1, lab: (w.netet / 1e6).toFixed(2) },
+      { k: "Groundwater ET, not removed", a: 0, b: w.etgw, c: "var(--off)", o: 1, lab: (w.etgw / 1e6).toFixed(3) }];
+    const f = frame("c-wb", 214, { l: 176, r: 50, t: 8, b: 40 });
+    const x = d3.scaleLinear().domain([0, w.eta * 1.04]).range([f.L, f.R]), y = d3.scaleBand().domain(rows.map((r) => r.k)).range([f.T, f.B]).padding(0.32);
+    axisX(f, x, f.R - f.L < 260 ? [0, 1e6, 2e6] : x.ticks(5), (v) => (v / 1e6).toFixed(1));
+    txt(f.svg, f.R, f.B + 32, "million acre-ft/yr", { anchor: "end", size: 10, fill: "var(--ink-3)" });
+    rows.forEach((r, i) => { const yy = y(r.k), bh = y.bandwidth();
+      f.svg.append("rect").attr("x", x(r.a)).attr("y", yy).attr("width", Math.max(1.5, x(r.b) - x(r.a))).attr("height", bh).attr("rx", 3).style("fill", r.c).style("opacity", r.o)
+        .on("mousemove", (ev) => showTip(ev, `<b>${r.k}</b><br>${f0(Math.abs(r.b - r.a))} acre-ft/yr`)).on("mouseleave", hideTip);
+      txt(f.svg, f.L - 8, yy + bh / 2, r.k, { anchor: "end", base: "middle", size: 11.5, fill: i === 2 ? "var(--ink)" : "var(--ink-2)", weight: i === 2 ? 600 : 400 });
+      txt(f.svg, x(r.b) + 6, yy + bh / 2, r.lab, { base: "middle", size: 11, fill: "var(--ink)", weight: 600 }); });
+    $("#cap-wb").textContent = `Statewide totals over irrigated field-years, 2000–2024 mean (${f0(w.area_acres)} acres). Groundwater ET is ${(100 * w.etgw / w.eta).toFixed(1)}% of ETa.`;
+  }
+  function cIE() {
+    const R = D.ie, f = frame("c-ie", 200, { l: 150, r: 74, t: 10, b: 28 });
+    const x = d3.scaleLinear().domain([0, 100]).range([f.L, f.R]), y = d3.scaleBand().domain(R.map((r) => r.shape)).range([f.T, f.B]).padding(0.25);
+    const xt = f.R - f.L < 260 ? [0, 50, 100] : [0, 25, 50, 75, 100];
+    xt.forEach((t) => f.svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.T).attr("y2", f.B).style("stroke", "var(--grid)"));
+    axisX(f, x, xt, (v) => v + "%");
+    R.forEach((r) => { const cy = y(r.shape) + y.bandwidth() / 2;
+      f.svg.append("line").attr("x1", x(r.lo)).attr("x2", x(r.hi)).attr("y1", cy).attr("y2", cy).style("stroke", "var(--ink-3)").attr("stroke-width", 2).attr("stroke-linecap", "round");
+      f.svg.append("circle").attr("cx", x(r.avg)).attr("cy", cy).attr("r", 6).style("fill", "var(--s1)").style("stroke", "var(--panel)").attr("stroke-width", 2)
+        .on("mousemove", (ev) => showTip(ev, `<b>${r.shape}</b> → ${r.system}<br>Ea ${r.avg}% (range ${r.lo}–${r.hi}%)<br>${f0(r.acres)} irrigated acres`)).on("mouseleave", hideTip);
+      txt(f.svg, x(r.avg), cy - 10, r.avg + "%", { anchor: "middle", size: 11, fill: "var(--ink)", weight: 600 });
+      txt(f.svg, f.L - 8, cy - 6, r.shape, { anchor: "end", base: "middle", size: 11.5, fill: "var(--ink)" });
+      txt(f.svg, f.L - 8, cy + 8, r.system, { anchor: "end", base: "middle", size: 10.5, fill: "var(--ink-3)" });
+      txt(f.svg, f.R + 8, cy, kfmt(r.acres) + " ac", { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+  }
+  function cPump() {
+    const ix = yrs(D.pump), Y = ix.map(([y]) => y), S = [{ k: "Requirement, net ET ÷ efficiency (all sources)", v: ix.map(([, i]) => D.pump.req[i]), c: "var(--s2)", lab: "Requirement" },
+      { k: "Net ET", v: ix.map(([, i]) => D.pump.netet[i]), c: "var(--s5)", lab: "Net ET" }, { k: "Estimated groundwater pumping", v: ix.map(([, i]) => D.pump.gp[i]), c: "var(--s1)", lab: "Groundwater" }];
+    const f = frame("c-pump", 230, { l: 40, r: 86, t: 12, b: 26 });
+    const x = d3.scaleLinear().domain([Y[0], Y[Y.length - 1]]).range([f.L, f.R]), y = d3.scaleLinear().domain([0, d3.max(S[0].v) * 1.08]).nice().range([f.B, f.T]);
+    gridY(f, y, y.ticks(4), (v) => (v / 1e6).toFixed(1)); axisX(f, x, Y.filter((v) => v % 5 === 0), String);
+    txt(f.svg, f.L, f.T - 2, "M acre-ft/yr", { size: 10, fill: "var(--ink-3)" });
+    const ends = [];
+    S.forEach((s) => { f.svg.append("path").datum(s.v).attr("d", d3.line().x((d, i) => x(Y[i])).y((d) => y(d))).style("fill", "none").style("stroke", s.c).attr("stroke-width", 2);
+      ends.push({ s, yv: y(s.v[s.v.length - 1]) }); });
+    ends.sort((a, b) => a.yv - b.yv); for (let k = 1; k < ends.length; k++) if (ends[k].yv - ends[k - 1].yv < 13) ends[k].yv = ends[k - 1].yv + 13;
+    ends.forEach((e) => txt(f.svg, f.R + 6, e.yv, e.s.lab, { base: "middle", size: 11, fill: "var(--ink)", weight: 600 }));
+    crosshair(f, x, Y, (i) => `<b>${Y[i]}</b><br>` + S.map((s) => `${s.lab}: ${(s.v[i] / 1e6).toFixed(2)} M acre-ft`).join("<br>"), S.map((s) => ({ c: s.c, v: s.v, y })));
+    keyHTML("#k-pump", S.map((s) => ({ c: s.c, t: s.k, cls: "ln" })));
+  }
+
+  // ---- water source
+  const SRC = { gw_right: { t: "Groundwater only", c: "var(--s1)" }, mixed_right: { t: "Both sources, or groundwater in a district", c: "var(--s2)" },
+    sw: { t: "Surface water only", c: "var(--s3)" }, none: { t: "No record: county WUC share", c: "var(--s4)" } };
+  function cSrc() {
+    const R = D.src, f = frame("c-src", 210, { l: 10, r: 10, t: 6, b: 6 });
+    const x = d3.scaleLinear().domain([0, d3.max(R, (r) => r.acres)]).range([0, (f.R - f.L) * 0.42]), rowH = (f.B - f.T) / R.length;
+    R.forEach((r, i) => { const y0 = f.T + i * rowH, s = SRC[r.cls];
+      txt(f.svg, f.L, y0 + 14, s.t, { size: 12, fill: "var(--ink)", weight: 500 });
+      f.svg.append("rect").attr("x", f.L).attr("y", y0 + 22).attr("width", Math.max(2, x(r.acres))).attr("height", 14).attr("rx", 3).style("fill", s.c)
+        .on("mousemove", (ev) => showTip(ev, `<b>${s.t}</b><br>${f0(r.acres)} irrigated acres/yr<br>${f0(r.fields)} fields<br>${f0(r.gp)} acre-ft/yr groundwater pumping`)).on("mouseleave", hideTip);
+      txt(f.svg, f.L + Math.max(2, x(r.acres)) + 8, y0 + 29, `${kfmt(r.acres)} acres · ${f0(r.fields)} fields · ${kfmt(r.gp)} acre-ft/yr pumped`, { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+  }
+  function cCal() {
+    const F = D.cal, ramp = d3.scaleLinear().domain([0, 0.5, 1]).range(["#e3effd", "#6aabf1", "#0f4a96"]).clamp(true);
+    $("#c-cal").innerHTML = `<table class="heat"><thead><tr><th>District or basin</th>${F.periods.map((p) => `<th>${p}</th>`).join("")}</tr></thead><tbody>` +
+      F.rows.map((r) => `<tr><td>${esc(r.unit)} <span class="muted small">${r.kind}, ${f0(r.fields)} fields</span></td>` + r.share.map((v, k) => v == null ? "<td>—</td>" :
+        `<td class="${r.level[k] !== "unit, period" ? "fb" : ""}" style="background:${ramp(v)};color:${v > 0.55 ? "#ffffff" : "#17201f"}" title="${esc(r.unit)}, ${F.periods[k]}: ${pct(v)} groundwater (${esc(r.level[k])}; ${r.gy[k]} group-years)">${pct(v)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+  }
+  function cRef() {
+    const R = D.ref.filter((r) => r.n >= 10), f = frame("c-ref", 34 + R.length * 26 + 24, { l: 130, r: 60, t: 20, b: 26 });
+    const x = d3.scaleLog().domain([0.01, 4]).range([f.L, f.R]), xt = [0.02, 0.05, 0.1, 0.25, 0.5, 1, 2];
+    xt.forEach((t) => f.svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.T).attr("y2", f.B).style("stroke", t === 1 ? "var(--ink-3)" : "var(--grid)"));
+    axisX(f, x, xt, (v) => v);
+    R.forEach((r, i) => { const cy = f.T + 13 + i * 26;
+      f.svg.append("line").attr("x1", x(0.01)).attr("x2", x(r.median)).attr("y1", cy).attr("y2", cy).style("stroke", "var(--axis)").attr("stroke-width", 2);
+      f.svg.append("circle").attr("cx", x(r.median)).attr("cy", cy).attr("r", 6).style("fill", r.median > 0.7 ? "var(--s2)" : "var(--s5)").style("stroke", "var(--panel)").attr("stroke-width", 2)
+        .on("mousemove", (ev) => showTip(ev, `<b>${esc(r.basin)}</b><br>median ${f2(r.median)} over ${r.n} groundwater-only group-years<br>used as reference: ${f2(r.used)}`)).on("mouseleave", hideTip);
+      txt(f.svg, f.L - 8, cy, r.basin, { anchor: "end", base: "middle", size: 11.5, fill: "var(--ink)" });
+      txt(f.svg, f.R + 8, cy, `${f2(r.median)} (${r.n})`, { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+    txt(f.svg, f.L, f.T - 6, "metered ÷ requirement, median (log)", { size: 10, fill: "var(--ink-3)" });
+  }
+
+  // ---- validation
+  function cLink() {
+    const K = D.link, R = [["Water-right groups with fields", K.groups_with_fields], ["Fully metered groups", K.groups_fully_metered],
+      ["Complete group-years", K.group_years], ["Groundwater-only group-years", K.gw_group_years], ["Within the yearly Tukey fences", K.gw_kept]];
+    const f = frame("c-link", 30 + R.length * 34, { l: 210, r: 70, t: 10, b: 10 });
+    const x = d3.scaleLog().domain([50, d3.max(R, (r) => r[1]) * 1.2]).range([f.L, f.R]);
+    R.forEach(([lab, v], i) => { const yy = f.T + i * 34;
+      f.svg.append("rect").attr("x", f.L).attr("y", yy + 6).attr("width", Math.max(2, x(Math.max(v, 50)) - f.L)).attr("height", 20).attr("rx", 3).style("fill", i < 2 ? "var(--ref)" : "var(--s2)").style("opacity", i < 2 ? 0.55 : 1);
+      txt(f.svg, f.L - 8, yy + 16, lab, { anchor: "end", base: "middle", size: 11.5, fill: "var(--ink)" });
+      txt(f.svg, x(Math.max(v, 50)) + 6, yy + 16, f0(v), { base: "middle", size: 11, fill: "var(--ink)", weight: 600 }); });
+    const host = $("#c-link"); const p = document.createElement("p"); p.className = "small muted";
+    p.textContent = `Meter coverage: ${f0(K.metered_irrigation_pods)} of ${f0(K.active_irrigation_pods)} active irrigation wells (OSE POD layer) appear among the ${f0(K.meter_pods)} metered PODs. Bars on a log scale.`;
+    host.appendChild(p);
+  }
+  const GCOL = ["var(--s2)", "var(--s5)", "var(--ref)"];
+  function cSc() {
+    const S = D.scatter, n = S.x.length, fit = D.fits[0], f = frame("c-sc", 320, { l: 48, r: 14, t: 22, b: 34 });
+    const lo = 10, hi = 40000;
+    const x = d3.scaleLog().domain([lo, hi]).range([f.L, f.R]).clamp(true), y = d3.scaleLog().domain([lo, hi]).range([f.B, f.T]).clamp(true);
+    const dec = [10, 100, 1000, 10000], fm = (v) => (v >= 1000 ? v / 1000 + "k" : String(v));
+    gridY(f, y, dec, fm); axisX(f, x, dec, fm);
+    txt(f.svg, (f.L + f.R) / 2, f.H - 3, "estimated groundwater pumping (acre-ft)", { anchor: "middle", size: 10.5, fill: "var(--ink-3)" });
+    txt(f.svg, f.L, f.T - 8, "NMOSE metered (acre-ft); under 10 drawn at 10", { size: 10, fill: "var(--ink-3)" });
+    f.svg.append("line").attr("x1", x(lo)).attr("y1", y(lo)).attr("x2", x(hi)).attr("y2", y(hi)).style("stroke", "var(--ink-3)").attr("stroke-dasharray", "4 4");
+    const pts = [];
+    for (const pass of [0, 1]) for (let k = 0; k < n; k++) { if ((S.k[k] === 1) !== (pass === 1)) continue; if (!(S.x[k] > 0)) continue;
+      const px = x(S.x[k]), py = y(Math.max(S.y[k], lo)); pts.push([px, py, k]);
+      const c = f.svg.append("circle").attr("cx", px).attr("cy", py).attr("r", 2.6);
+      if (S.k[k]) c.style("fill", GCOL[S.g[k]]).style("opacity", 0.65); else c.style("fill", "none").style("stroke", "var(--off)"); }
+    const x1 = Math.min(hi, hi / fit.vol_slope); f.svg.append("line").attr("x1", x(lo)).attr("y1", y(lo * fit.vol_slope)).attr("x2", x(x1)).attr("y2", y(x1 * fit.vol_slope)).style("stroke", "var(--ink)").attr("stroke-width", 1.8);
+    txt(f.svg, f.L + 6, f.T + 10, `slope ${f2(fit.vol_slope)} · R² ${f2(fit.vol_r2)} · ${f0(fit.n)} of ${f0(n)} kept`, { size: 11.5, fill: "var(--ink)", weight: 600 });
+    const del = d3.Delaunay.from(pts, (p) => p[0], (p) => p[1]), ring = f.svg.append("circle").attr("r", 6).style("fill", "none").style("stroke", "var(--ink)").attr("stroke-width", 1.5).style("opacity", 0).style("pointer-events", "none");
+    f.svg.append("rect").attr("x", f.L).attr("y", f.T).attr("width", f.R - f.L).attr("height", f.B - f.T).style("fill", "transparent")
+      .on("mousemove", (ev) => { const [mx, my] = d3.pointer(ev), i = del.find(mx, my), p = pts[i]; if (!p || Math.hypot(p[0] - mx, p[1] - my) > 24) { ring.style("opacity", 0); hideTip(); return; }
+        ring.attr("cx", p[0]).attr("cy", p[1]).style("opacity", 1); const k = p[2];
+        showTip(ev, `<b>${esc(S.b[k])}</b> (${S.groups[S.g[k]]})<br>Estimated ${f0(S.x[k])} acre-ft<br>NMOSE metered ${f2(S.y[k])} acre-ft<br>${S.k[k] ? "within the fences" : "outside the fences"}`); })
+      .on("mouseleave", () => { ring.style("opacity", 0); hideTip(); });
+    keyHTML("#k-sc", [...S.groups.map((g, i) => ({ c: GCOL[i], t: g })), { c: "var(--off)", t: "outside the fences", o: true }, { cls: "dash", t: "1:1" }, { c: "var(--ink)", t: "fit through the origin", cls: "ln" }]);
+  }
+  function cBas() {
+    const R = D.basin.filter((r) => r.n >= 5), f = frame("c-bas", 30 + R.length * 26 + 26, { l: 120, r: 110, t: 20, b: 26 });
+    const x = d3.scaleLog().domain([0.01, 30]).range([f.L, f.R]).clamp(true), xt = [0.01, 0.1, 0.5, 1, 2, 10];
+    xt.forEach((t) => f.svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.T).attr("y2", f.B).style("stroke", t === 1 ? "var(--ink-3)" : "var(--grid)"));
+    axisX(f, x, xt, (v) => v);
+    const gi = (g) => Math.max(0, D.scatter.groups.indexOf(g));
+    R.forEach((r, i) => { const cy = f.T + 13 + i * 26, c = GCOL[gi(r.group)];
+      f.svg.append("line").attr("x1", x(r.q1)).attr("x2", x(r.q3)).attr("y1", cy).attr("y2", cy).style("stroke", c).attr("stroke-width", 3).style("opacity", 0.45).attr("stroke-linecap", "round");
+      f.svg.append("circle").attr("cx", x(r.median)).attr("cy", cy).attr("r", 6).style("fill", c).style("stroke", "var(--panel)").attr("stroke-width", 2)
+        .on("mousemove", (ev) => showTip(ev, `<b>${esc(r.basin)}</b> (${r.group})<br>${r.n} group-years from ${r.groups} groups<br>median ${f2(r.median)} (interquartile ${f2(r.q1)}–${f2(r.q3)})<br>${r.low} group-years under 10 acre-ft metered`)).on("mouseleave", hideTip);
+      txt(f.svg, f.L - 8, cy, r.basin, { anchor: "end", base: "middle", size: 11.5, fill: "var(--ink)" });
+      txt(f.svg, f.R + 8, cy, `${f2(r.median)} · n ${r.n}`, { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+    txt(f.svg, f.L, f.T - 6, "metered ÷ estimated (log)", { size: 10, fill: "var(--ink-3)" });
+    keyHTML("#k-bas", [...D.scatter.groups.map((g, i) => ({ c: GCOL[i], t: g, cls: "dot" })), { c: "transparent", t: "basins with at least 5 group-years" }]);
+  }
+  function cFit() {
+    const SHORT = ["Tukey, metered ÷ estimated", "Interquartile band, net ET", "0.5–1.5 band (USGS)", "0.7–1.5 band (Ott et al., 2024)", "No screen"];
+    const R = D.fits.map((r, i) => ({ ...r, lab: SHORT[i] || r.screen })), host = document.getElementById("c-fit"), narrow = (host.clientWidth || 520) < 520;
+    const rowH = narrow ? 42 : 36, f = frame("c-fit", 26 + R.length * rowH + 26, narrow ? { l: 8, r: 78, t: 22, b: 26 } : { l: 200, r: 82, t: 22, b: 26 });
+    const x = d3.scaleLinear().domain([0, 1]).range([f.L, f.R]), xt = narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+    xt.forEach((t) => f.svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.T).attr("y2", f.B).style("stroke", "var(--grid)"));
+    axisX(f, x, xt, (v) => v);
+    txt(f.svg, f.R + 8, f.T - 8, "slope · kept", { size: 10, fill: "var(--ink-3)" });
+    R.forEach((r, i) => { const y0 = f.T + i * rowH, cy = narrow ? y0 + 28 : y0 + rowH / 2, a = Math.max(0, r.depth_r2), b = Math.max(0, r.vol_r2);
+      f.svg.append("line").attr("x1", x(Math.min(a, b))).attr("x2", x(Math.max(a, b))).attr("y1", cy).attr("y2", cy).style("stroke", "var(--axis)").attr("stroke-width", 2);
+      [[a, "var(--s2)", "depth R²", r.depth_r2], [b, "var(--s1)", "volume R²", r.vol_r2]].forEach(([v, c, lab, raw]) => f.svg.append("circle").attr("cx", x(v)).attr("cy", cy).attr("r", 5.5).style("fill", c).style("stroke", "var(--panel)").attr("stroke-width", 2)
+        .on("mousemove", (ev) => showTip(ev, `<b>${r.screen}</b><br>${lab} ${f2(raw)}<br>depth slope ${f2(r.depth_slope)}, volume slope ${f2(r.vol_slope)}<br>${r.kept}% kept (${f0(r.n)}), total ratio ${f2(r.ratio)}`)).on("mouseleave", hideTip));
+      if (narrow) txt(f.svg, f.L, y0 + 12, r.lab, { size: 11, fill: "var(--ink)" });
+      else txt(f.svg, f.L - 8, cy, r.lab, { anchor: "end", base: "middle", size: 11, fill: "var(--ink)" });
+      txt(f.svg, f.R + 8, cy, `${f2(r.vol_slope)} · ${Math.round(r.kept)}%`, { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+    keyHTML("#k-fit", [{ c: "var(--s1)", t: "volume R²" }, { c: "var(--s2)", t: "depth R² (negative shown at 0)" }, { c: "transparent", t: "right: volume slope · share kept" }]);
+  }
+  function cCty() {
+    const P = D.county.pairs.filter((p) => p[2] > 0 && p[3] > 0), f = frame("c-cty", 300, { l: 48, r: 14, t: 22, b: 34 });
+    const lo = 100, hi = d3.max(P, (p) => Math.max(p[2], p[3])) * 1.3;
+    const x = d3.scaleLog().domain([lo, hi]).range([f.L, f.R]).clamp(true), y = d3.scaleLog().domain([lo, hi]).range([f.B, f.T]).clamp(true);
+    const dec = [100, 1000, 10000, 100000].filter((t) => t <= hi), fm = (v) => (v >= 1000 ? v / 1000 + "k" : String(v));
+    gridY(f, y, dec, fm); axisX(f, x, dec, fm);
+    f.svg.append("line").attr("x1", x(lo)).attr("y1", y(lo)).attr("x2", x(hi)).attr("y2", y(hi)).style("stroke", "var(--ink-3)").attr("stroke-dasharray", "4 4");
+    P.forEach((p) => f.svg.append("circle").attr("cx", x(p[2])).attr("cy", y(p[3])).attr("r", 3.6).style("fill", "var(--s2)").style("opacity", 0.7)
+      .on("mousemove", (ev) => showTip(ev, `<b>${esc(p[0])}, ${p[1]}</b><br>WUC groundwater ${f0(p[2])} acre-ft<br>Estimate ${f0(p[3])} acre-ft`)).on("mouseleave", hideTip));
+    txt(f.svg, (f.L + f.R) / 2, f.H - 3, "WUC groundwater withdrawals, irrigated agriculture (acre-ft)", { anchor: "middle", size: 10.5, fill: "var(--ink-3)" });
+    txt(f.svg, f.L, f.T - 8, "estimated groundwater pumping (acre-ft)", { size: 10, fill: "var(--ink-3)" });
+  }
+  function cCtyR() {
+    const R = D.county.rows.filter((r) => r.wgw >= 10000).sort((a, b) => b.wgw - a.wgw), f = frame("c-ctyr", 30 + R.length * 22 + 26, { l: 92, r: 56, t: 20, b: 26 });
+    const x = d3.scaleLinear().domain([0, 1.6]).range([f.L, f.R]), xt = [0, 0.5, 1, 1.5];
+    xt.forEach((t) => f.svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", f.T).attr("y2", f.B).style("stroke", t === 1 ? "var(--ink-3)" : "var(--grid)"));
+    axisX(f, x, xt, (v) => pct(v));
+    R.forEach((r, i) => { const yy = f.T + 4 + i * 22;
+      f.svg.append("rect").attr("x", f.L).attr("y", yy).attr("width", Math.max(1.5, x(Math.min(r.ratio, 1.6)) - f.L)).attr("height", 14).attr("rx", 2).style("fill", "var(--s2)")
+        .on("mousemove", (ev) => showTip(ev, `<b>${esc(r.county)}</b><br>Estimate ${f0(r.gp)} acre-ft/yr against WUC ${f0(r.wgw)} acre-ft/yr (${r.years} reports)`)).on("mouseleave", hideTip);
+      txt(f.svg, f.L - 6, yy + 7, r.county, { anchor: "end", base: "middle", size: 11, fill: "var(--ink)" });
+      txt(f.svg, f.R + 6, yy + 7, pct(r.ratio), { base: "middle", size: 11, fill: "var(--ink-2)" }); });
+    txt(f.svg, f.L, f.T - 6, "estimate ÷ WUC, counties over 10,000 acre-ft/yr", { size: 10, fill: "var(--ink-3)" });
+    keyHTML("#k-cty", [{ c: "var(--s2)", t: "county-year (left) and county total (right)" }, { cls: "dash", t: "1:1" }, { c: "transparent", t: `statewide: estimate ${pct(D.county.ratio)} of WUC; WUC years ${D.county.years.join(", ")}` }]);
+  }
+
+  // ---- groundwater levels
+  const DIV = [{ lo: -Infinity, hi: -2, c: "#b2182b", t: "falling 2+ ft/yr" }, { lo: -2, hi: -0.5, c: "#ef8a62", t: "falling 0.5–2" },
+    { lo: -0.5, hi: 0.5, c: "#f7f7f7", t: "within ±0.5", o: true }, { lo: 0.5, hi: 2, c: "#67a9cf", t: "rising 0.5–2" }, { lo: 2, hi: Infinity, c: "#2166ac", t: "rising 2+ ft/yr" }];
+  const divOf = (v) => DIV.find((d) => v >= d.lo && v < d.hi) || DIV[2];
+  const VIR = ["#fde725", "#5ec962", "#21918c", "#3b528b", "#440154"], PAB = [0.001, 0.01, 0.05, 0.1], PABL = ["below 0.001", "0.001–0.01", "0.01–0.05", "0.05–0.1", "0.1 and above"];
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  let PER = "2004_2024";
+  function cMap() {
+    if (!D.wl || !G) return; const host = document.getElementById("c-map"); host.innerHTML = "";
+    const W = Math.max(280, Math.round(host.clientWidth || 520)), H = Math.round(W * 1.05), pal = isDark() ? VIR.slice().reverse() : VIR;
+    const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "Map of New Mexico's declared groundwater basins coloured by estimated pumping, with water-level change at USGS wells");
+    const proj = d3.geoMercator().fitExtent([[6, 6], [W - 6, H - 6]], G.outline), path = d3.geoPath(proj);
+    const col = (v) => { if (!(v > 0)) return "var(--panel-2)"; let b = 0; while (b < PAB.length && v >= PAB[b]) b++; return pal[b]; };
+    svg.append("g").selectAll("path").data(G.basins.features).join("path").attr("d", path).style("fill", (d) => col(d.properties.gp_ft_yr)).style("stroke", "var(--panel)").attr("stroke-width", 0.6)
+      .on("mousemove", (ev, d) => showTip(ev, `<b>${esc(d.properties.basin)}</b><br>${f0(d.properties.n_fields)} fields<br>estimated pumping ${f0(d.properties.gp_acft_yr)} acre-ft/yr (2015–2024)`)).on("mouseleave", hideTip);
+    svg.append("g").selectAll("path").data(G.outline.features).join("path").attr("d", path).style("fill", "none").style("stroke", "var(--ink-3)");
+    const M = D.wl.periods[PER].map, idx = d3.range(M.lon.length).sort((a, b) => Math.abs(M.rate[a]) - Math.abs(M.rate[b]));
+    svg.append("g").selectAll("circle").data(idx).join("circle").attr("r", W < 500 ? 2.6 : 3.2)
+      .attr("cx", (k) => proj([M.lon[k], M.lat[k]])[0]).attr("cy", (k) => proj([M.lon[k], M.lat[k]])[1])
+      .style("fill", (k) => divOf(M.rate[k]).c).style("stroke", "var(--ink-2)").attr("stroke-width", 0.5)
+      .on("mousemove", (ev, k) => showTip(ev, `${f2(M.rate[k])} ft/yr water-level change<br>estimated pumping within 5 km ${f2(M.pump[k])} ft/yr`)).on("mouseleave", hideTip);
+    keyHTML("#k-map", [...DIV.map((d) => ({ c: d.c, t: d.t, o: d.o })), ...PABL.map((l, i) => ({ c: pal[i], t: "basin " + l })), { c: "transparent", t: "basin pumping in ft/yr over the basin area" }]);
+  }
+  const PB = [0, 0.01, 0.05, 0.1, 0.2, 0.5, Infinity], PBL = ["< 0.01", "0.01–0.05", "0.05–0.1", "0.1–0.2", "0.2–0.5", "> 0.5"];
+  function binStats(per) {
+    const M = D.wl.periods[per].map, out = PBL.map(() => []);
+    for (let k = 0; k < M.lon.length; k++) { const p = M.pump[k], r = M.rate[k]; if (p == null || r == null) continue;
+      let b = 0; while (b < PBL.length - 1 && p >= PB[b + 1]) b++; out[b].push(r); }
+    return out.map((v) => { v.sort(d3.ascending); return { n: v.length, med: d3.quantile(v, 0.5), q1: d3.quantile(v, 0.25), q3: d3.quantile(v, 0.75) }; });
+  }
+  function cWlBin() {
+    if (!D.wl) return;
+    const S = [{ per: "2004_2024", c: "var(--s5)", lab: "2004–2024" }, { per: "2014_2024", c: "var(--s1)", lab: "2014–2024" }].map((s) => ({ ...s, b: binStats(s.per) }));
+    const f = frame("c-wlbin", 262, { l: 40, r: 8, t: 18, b: 42 });
+    const x = d3.scaleBand().domain(PBL).range([f.L, f.R]).padding(0.18), off = x.bandwidth() / 5;
+    const lo = d3.min(S, (s) => d3.min(s.b, (b) => b.q1 ?? 0)), hi = d3.max(S, (s) => d3.max(s.b, (b) => b.q3 ?? 0));
+    const y = d3.scaleLinear().domain([Math.min(-1, lo) * 1.06, Math.max(0.5, hi) * 1.06]).nice().range([f.B, f.T]);
+    gridY(f, y, y.ticks(5), (v) => v);
+    f.svg.append("line").attr("x1", f.L).attr("x2", f.R).attr("y1", y(0)).attr("y2", y(0)).style("stroke", "var(--ink-3)");
+    S.forEach((s, j) => s.b.forEach((b, i) => { if (!b.n) return; const cx = x(PBL[i]) + x.bandwidth() / 2 + (j ? off : -off);
+      f.svg.append("line").attr("x1", cx).attr("x2", cx).attr("y1", y(b.q1)).attr("y2", y(b.q3)).style("stroke", s.c).attr("stroke-width", 1.6);
+      f.svg.append("circle").attr("cx", cx).attr("cy", y(b.med)).attr("r", 5).style("fill", s.c).style("stroke", "var(--panel)").attr("stroke-width", 2)
+        .on("mousemove", (ev) => showTip(ev, `<b>${s.lab}</b>, pumping ${PBL[i]} ft/yr within 5 km<br>${f0(b.n)} wells<br>median ${f2(b.med)} ft/yr (interquartile ${f2(b.q1)} to ${f2(b.q3)})`)).on("mouseleave", hideTip); }));
+    PBL.forEach((l) => { txt(f.svg, x(l) + x.bandwidth() / 2, f.B + 14, l, { anchor: "middle", size: 10.5, fill: "var(--ink-3)" }); });
+    txt(f.svg, (f.L + f.R) / 2, f.B + 32, "estimated groundwater pumping within 5 km (ft/yr over the circle)", { anchor: "middle", size: 10.5, fill: "var(--ink-3)" });
+    txt(f.svg, f.L, f.T - 6, "water-level change, ft/yr (below 0 = falling)", { size: 10, fill: "var(--ink-3)" });
+    const sp = (p) => minus(f2(D.wl.periods[p].spearman[0]));
+    keyHTML("#k-wlbin", [...S.map((s) => ({ c: s.c, t: `${s.lab}: median and interquartile range` })), { c: "transparent", t: `Spearman with pumping: ${sp("2004_2024")} (2004–2024), ${sp("2014_2024")} (2014–2024)` }]);
+  }
+  function cWlBas() {
+    if (!D.wl) return; const P = D.wl.periods[PER], R = P.basins, lab = PER === "2004_2024" ? "2004–2024" : "2014–2024";
+    const f = frame("c-wlbas", 280, { l: 44, r: 16, t: 22, b: 40 });
+    const x = d3.scaleLog().domain([0.0005, 0.3]).range([f.L, f.R]).clamp(true);
+    const vals = R.flatMap((r) => [r.q25, r.q75, r.median]), y = d3.scaleLinear().domain([Math.min(-1, d3.min(vals)) * 1.08, Math.max(0.5, d3.max(vals)) * 1.08]).nice().range([f.B, f.T]);
+    gridY(f, y, y.ticks(6), (v) => v); axisX(f, x, [0.001, 0.01, 0.1], (v) => v);
+    f.svg.append("line").attr("x1", f.L).attr("x2", f.R).attr("y1", y(0)).attr("y2", y(0)).style("stroke", "var(--ink-3)");
+    const placed = [];
+    R.forEach((r) => { const cx = x(Math.max(r.pump_ft_yr, 0.0005));
+      f.svg.append("line").attr("x1", cx).attr("x2", cx).attr("y1", y(r.q25)).attr("y2", y(r.q75)).style("stroke", "var(--s1)").style("opacity", 0.5).attr("stroke-width", 1.4);
+      f.svg.append("circle").attr("cx", cx).attr("cy", y(r.median)).attr("r", 5).style("fill", "var(--s1)").style("stroke", "var(--panel)").attr("stroke-width", 1.5)
+        .on("mousemove", (ev) => showTip(ev, `<b>${esc(r.basin)}</b><br>${r.wells} wells, median ${f2(r.median)} ft/yr (${lab})<br>estimated pumping ${f2(r.pump_ft_yr)} ft/yr over the basin`)).on("mouseleave", hideTip);
+      const near = placed.some((q) => Math.abs(q[0] - cx) < 70 && Math.abs(q[1] - y(r.median)) < 12), ly = y(r.median) + (near ? 13 : 0); placed.push([cx, ly]);
+      txt(f.svg, cx + 8, ly, r.basin, { base: "middle", size: 10, fill: "var(--ink-2)" }); });
+    txt(f.svg, f.W / 2, f.H - 4, "estimated pumping ÷ basin area, 2015–2024, ft/yr", { anchor: "middle", size: 10.5, fill: "var(--ink-3)" });
+    txt(f.svg, f.L, f.T - 7, `median water-level change ${lab}, ft/yr`, { size: 10, fill: "var(--ink-3)" });
+    const bs = P.basin_spearman;
+    keyHTML("#k-wlbas", [{ c: "var(--s1)", t: "basin median and interquartile range of its wells", cls: "dot" }, { c: "transparent", t: bs ? `Spearman ${minus(f2(bs[0]))} over ${R.length} basins` : "" }]);
+  }
+  document.querySelectorAll("#wl-per button").forEach((b) => b.onclick = () => { PER = b.dataset.p; document.querySelectorAll("#wl-per button").forEach((q) => q.setAttribute("aria-pressed", String(q === b))); try { cMap(); cWlBas(); } catch (e) { console.error(e); } });
+
+  // ---- sources
+  const SOURCES = [
+    ["NMOSE V7 clean field boundaries", "DRI and New Mexico Office of the State Engineer", "V7 (2026)", "fields, shapes, areas"],
+    ["IrrMapper irrigation status", "Ketchum et al. (2020)", "1985–2025", "irrigated field-years (more than 40% irrigated)"],
+    ["NMOSE OTTER run: OpenET ensemble ETa and ETaw", "DRI for NMOSE; OpenET (Volk et al., 2024)", "monthly, 1985–2025", "net ET (ETaw)"],
+    ["handily depth to water and Tan et al. (2025)", "DRI; Journal of Hydrology 658, 133100", "30 m parity map", "groundwater ET (shown, not removed)"],
+    ["Determining Irrigation Efficiency and Consumptive Use, Table 1", "Washington State Department of Ecology", "Publication 26-11-017, public review draft (2026)", "efficiency by field shape"],
+    ["NMOSE places of use (NMOSE_POU_Clean)", "New Mexico Office of the State Engineer", "2026-07-02", "water source, rights linkage"],
+    ["OSE points of diversion", "New Mexico Office of the State Engineer", "2026", "water source, active irrigation wells"],
+    ["Irrigation districts (DRI POU link, V12 fields)", "DRI", "2026-07-02", "district membership"],
+    ["Meter volumes, sheet IRR (MeterVolumes_Finalv4b)", "NMOSE Hydrology Bureau (Syed and Zemlick, 2025 draft), NMWRRS", "1977–2025", "metered pumping by POD"],
+    ["WATERS W2W metered inventory", "New Mexico Office of the State Engineer", "WY2025 Q4", "water-right files of metered PODs"],
+    ["Water Use by Categories", "New Mexico Office of the State Engineer", "1990–2020, every five years", "county groundwater withdrawals"],
+    ["Declared groundwater basins", "New Mexico Office of the State Engineer", "2026", "basin units"],
+    ["Groundwater levels (field measurements, parameter 72019)", "U.S. Geological Survey, Water Data OGC API", "accessed December 2026", "water-level change, 2004–2024 and 2014–2024"],
+    ["Ott et al. (2024)", "Agricultural Water Management 302, 109000", "", "workflow and the 0.7–1.5 band"]];
+  $("#src-table").innerHTML = `<thead><tr><th>#</th><th>Source</th><th>Version or date</th><th>Used for</th></tr></thead><tbody>` +
+    SOURCES.map((s, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(s[0])}</b><br><span class="muted">${esc(s[1])}</span></td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`).join("") + "</tbody>";
+
+  const all = [cIrr, cWB, cIE, cPump, cSrc, cCal, cRef, cLink, cSc, cBas, cFit, cCty, cCtyR, cMap, cWlBin, cWlBas];
+  const drawAll = () => all.forEach((fn) => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  drawAll();
+  let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 200); });
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); } catch (e) { /* older browsers */ }
+})();
+</script>
+</body>
+</html>
